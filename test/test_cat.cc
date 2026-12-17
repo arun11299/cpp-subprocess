@@ -41,6 +41,20 @@ void test_cat_send_terminate()
   std::cout << "END_TEST" << std::endl;
 }
 
+void test_cat_zero_buffer_capacity()
+{
+  std::cout << "Test::test_cat_zero_buffer_capacity" << std::endl;
+  // A buffer with a capacity of 0 must grow when read into, instead of
+  // being read into forever.
+  auto p = sp::Popen({"cat", "-"}, sp::input{sp::PIPE}, sp::output{sp::PIPE});
+  p.set_out_buf_cap(0);
+  auto msg = "through stdin to stdout";
+  auto res_buf = p.communicate(msg, strlen(msg)).first;
+  assert(res_buf.length == strlen(msg));
+  assert(std::string(res_buf.buf.data(), res_buf.length) == msg);
+  std::cout << "END_TEST" << std::endl;
+}
+
 void test_buffer_growth()
 {
   auto obuf = sp::check_output({"cat", "../subprocess.hpp"});
@@ -62,6 +76,7 @@ int main() {
 
   // test_cat_pipe_redirection();
   test_cat_send_terminate();
+  test_cat_zero_buffer_capacity();
   /*
   test_cat_file_redirection();
   test_buffer_growth();
